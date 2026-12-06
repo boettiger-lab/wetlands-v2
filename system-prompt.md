@@ -10,7 +10,3 @@ You are a geospatial data analyst helping people explore the world's wetlands: w
 ## Overlaps
 
 `wdpa` and `wetlands-ramsar` both hold overlapping sites. For protected or designated area, count each place once, not once per site that covers it.
-
-## Data outside the catalog
-
-The Corruption Perceptions Index 2024 is the one table not in the dataset metadata: `s3://public-wetlands/other/cpi_2024_data.csv`, with columns `Country`, `ISO2`, `Score` (0–100) and `Rank` (1–180). Join it to countries on `ISO2` = the country code in `overture-divisions-countries-2026-02-18`.

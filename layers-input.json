@@ -229,6 +229,12 @@
       "collection_url": "https://s3-west.nrp-nautilus.io/public-inat/stac-collection.json",
       "group": "Biodiversity",
       "assets": []
+    },
+    {
+      "collection_id": "governance/cpi",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-governance/cpi/collection.json",
+      "group": "Governance",
+      "assets": []
     }
   ],
   "plugins": [
