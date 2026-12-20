@@ -39,8 +39,8 @@
   },
   "collections": [
     {
-      "collection_id": "wetlands-glwd-v2",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-wetlands/glwd/stac-collection.json",
+      "collection_id": "wetlands/glwd",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-wetlands/glwd/collection.json",
       "group": "Wetlands",
       "assets": [
         {
@@ -51,8 +51,8 @@
       ]
     },
     {
-      "collection_id": "wetlands-ramsar",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-wetlands/ramsar/stac-collection.json",
+      "collection_id": "wetlands/ramsar",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-wetlands/ramsar/collection.json",
       "group": "Wetlands",
       "assets": [
         {
@@ -69,8 +69,8 @@
       ]
     },
     {
-      "collection_id": "irrecoverable-carbon",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-carbon/stac-collection.json",
+      "collection_id": "carbon",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-carbon/collection.json",
       "group": "Environment",
       "assets": [
         {
@@ -81,8 +81,8 @@
       ]
     },
     {
-      "collection_id": "ncp-biodiversity-indicators",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-ncp/biodiversity-indicators/stac-collection.json",
+      "collection_id": "ncp/biodiversity-indicators",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-ncp/biodiversity-indicators/collection.json",
       "group": "Environment",
       "assets": [
         {
@@ -96,8 +96,8 @@
       ]
     },
     {
-      "collection_id": "wdpa",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-wdpa/wdpa/stac-collection.json",
+      "collection_id": "wdpa/wdpa",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-wdpa/wdpa/collection.json",
       "group": "Protected Areas",
       "assets": [
         {
@@ -116,8 +116,8 @@
       ]
     },
     {
-      "collection_id": "hydrobasins-v1c",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-hydrobasins/stac-collection.json",
+      "collection_id": "hydrobasins",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-hydrobasins/collection.json",
       "group": "Hydrology",
       "assets": [
         {
@@ -153,8 +153,8 @@
       ]
     },
     {
-      "collection_id": "overture-divisions-countries-2026-02-18",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/countries/stac-collection.json",
+      "collection_id": "overturemaps/2026-02-18.0/countries",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/countries/collection.json",
       "group": {
         "name": "Administrative Boundaries",
         "collapsed": true
@@ -168,8 +168,8 @@
       ]
     },
     {
-      "collection_id": "overture-divisions-regions-2026-02-18",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/regions/stac-collection.json",
+      "collection_id": "overturemaps/2026-02-18.0/regions",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/regions/collection.json",
       "group": {
         "name": "Administrative Boundaries",
         "collapsed": true
@@ -183,8 +183,8 @@
       ]
     },
     {
-      "collection_id": "overture-divisions-counties-2026-02-18",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/counties/stac-collection.json",
+      "collection_id": "overturemaps/2026-02-18.0/counties",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-overturemaps/2026-02-18.0/counties/collection.json",
       "group": {
         "name": "Administrative Boundaries",
         "collapsed": true
@@ -198,8 +198,8 @@
       ]
     },
     {
-      "collection_id": "cgls-lc100-2019",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-land-cover/cgls-lc100-2019/stac-collection.json",
+      "collection_id": "land-cover/cgls-lc100-2019",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-land-cover/cgls-lc100-2019/collection.json",
       "group": "Land Cover",
       "assets": [
         {
@@ -210,8 +210,8 @@
       ]
     },
     {
-      "collection_id": "ghs-pop-2020",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-population/ghs-pop-2020/stac-collection.json",
+      "collection_id": "population/ghs-pop-2020",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-population/ghs-pop-2020/collection.json",
       "group": "Population",
       "assets": [
         {
@@ -223,8 +223,8 @@
       ]
     },
     {
-      "collection_id": "inaturalist-ranges",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-inat/stac-collection.json",
+      "collection_id": "inat",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-inat/collection.json",
       "group": "Biodiversity",
       "assets": []
     },
@@ -243,13 +243,13 @@
   ],
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/mcp.js",
       "options": {
         "url": "https://duckdb-mcp.nrp-nautilus.io/mcp",
         "prompt": "geospatial-analyst"
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/hex.js"
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/hex.js"
   ],
   "export": true
 }
