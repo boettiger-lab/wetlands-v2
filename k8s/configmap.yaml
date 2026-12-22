@@ -41,8 +41,11 @@ data:
         include /etc/nginx/glen/mcp.conf;
         include /etc/nginx/glen/spa.conf;
 
-        # Basin explorer data changes only on redeploy: let browsers keep it for an hour
-        location /explorer/data/ {
-            add_header Cache-Control "public, max-age=3600";
+        # The glen-charts basin explorer at /explorer/ is now the map app's report (GLEN v5),
+        # so the page forwards there. Only the page: the map app still loads the pillars' SQL
+        # from explorer/config/.
+        location ~ ^/explorer/?(index\.html)?$ {
+            absolute_redirect off;
+            return 301 /;
         }
     }
