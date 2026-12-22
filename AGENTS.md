@@ -83,20 +83,22 @@ The git push does **not** update running pods — step 3 does. Skipping `generat
 
 For private data modules (rclone sidecar, oauth2-proxy, private parquet credentials): [docs/guide/private-deployment](https://schmidtdse.github.io/glen/guide/private-deployment)
 
-### Basin explorer — `explorer/` (glen-charts)
+### Basin report — `explorer/`
 
-A second, no-LLM app at `/explorer/`: per-basin pillar scores (Biodiversity, Carbon,
-Resilience, Coexistence) for HydroBASINS levels 3–6, with Ramsar sites for comparison. It is
-built on [glen-charts](https://github.com/SchmidtDSE/glen-charts), pinned in
-`explorer/index.html`, and is config, SQL and precomputed data only. See `explorer/README.md`.
+The map app's Basin details and Leaderboard tabs: per-basin pillar scores (Biodiversity,
+Carbon, Resilience, Coexistence) for HydroBASINS levels 3–6, ranked among all basins at the
+level set by the *Basin size* control, with Ramsar sites for comparison. It is GLEN v5's
+report, configured in `layers-input.json` (`subject`, `sections`, `table`, and the controls
+plugin). See `explorer/README.md`.
 
-- Edit only `explorer/config/themes/<t>/<t>-all.sql`; `bash scripts/build-explorer-sql.sh`
-  writes the per-basin `<t>.sql` from it.
-- The all-basins queries are too heavy for the shared MCP server's 300 s limit. Precompute
-  runs the stock glen-charts CLI against `scripts/local-mcp.py`, a local DuckDB that answers
-  the same MCP `query` call (commands in `explorer/README.md`). Commit `explorer/data/`.
-- The pod's init container copies `explorer/` with the rest, so the usual push-then-restart
-  deploys it. Changes to `k8s/configmap.yaml` (nginx) need `kubectl apply` first.
+- `explorer/` holds only the report's SQL: `config/basins-list.sql` and
+  `config/themes/<t>/<t>-all.sql`, which `layers-input.json` loads by path. The section text
+  (blurbs, methods, card labels) is in `layers-input.json`.
+- The queries run live through `/api/mcp`; nothing is precomputed. Keep each one within the
+  MCP server's 300 s limit at level 6, its slowest.
+- `/explorer/` was a separate glen-charts page until December 2026. nginx now forwards it to
+  `/` (`k8s/configmap.yaml`), and the init container copies only `explorer/config/`.
+  Changes to `k8s/` need `kubectl apply` before the restart.
 - Use only publicly redistributable layers: this repo and app are public.
 
 ### CDN versioning

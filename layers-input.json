@@ -1,5 +1,8 @@
 {
-  "sidebar": {
+  "sidebar": {},
+  "tabs": {
+    "report": "Basin details",
+    "table": "Leaderboard"
   },
   "catalog": "https://s3-west.nrp-nautilus.io/public-data/stac/catalog.json",
   "titiler_url": "https://titiler.nrp-nautilus.io",
@@ -19,12 +22,38 @@
   },
   "header": {
     "nav": [
-      { "label": "About", "href": "https://schmidtdse.github.io/glen/", "icon": "info" },
-      { "label": "Data", "href": "#data", "icon": "database", "external": false },
-      { "label": "Basin explorer", "href": "explorer/", "external": false },
-      { "label": "GitHub", "href": "https://github.com/boettiger-lab/wetlands-v2", "icon": "github" },
-      { "label": "Carbon", "href": "https://carbon-api.nrp-nautilus.io/", "icon": "leaf" },
-      { "label": "Contact us", "href": "mailto:dse@berkeley.edu", "icon": "mail", "external": false }
+      {
+        "label": "About",
+        "href": "https://schmidtdse.github.io/glen/",
+        "icon": "info"
+      },
+      {
+        "label": "Data",
+        "href": "#data",
+        "icon": "database",
+        "external": false
+      },
+      {
+        "label": "Methods",
+        "href": "https://github.com/boettiger-lab/wetlands-v2/blob/main/explorer/README.md",
+        "icon": "info"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/boettiger-lab/wetlands-v2",
+        "icon": "github"
+      },
+      {
+        "label": "Carbon",
+        "href": "https://carbon-api.nrp-nautilus.io/",
+        "icon": "leaf"
+      },
+      {
+        "label": "Contact us",
+        "href": "mailto:dse@berkeley.edu",
+        "icon": "mail",
+        "external": false
+      }
     ]
   },
   "welcome": {
@@ -243,13 +272,423 @@
   ],
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/mcp.js",
       "options": {
         "url": "https://duckdb-mcp.nrp-nautilus.io/mcp",
         "prompt": "geospatial-analyst"
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/hex.js"
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/hex.js",
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.14.0/core/plugins/controls.js",
+      "options": {
+        "controls": [
+          {
+            "id": "level",
+            "label": "Basin size",
+            "token": "LEVEL",
+            "control": "slider",
+            "options": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "default": 4,
+            "format": "Level {}"
+          }
+        ]
+      }
+    }
   ],
-  "export": true
+  "export": true,
+  "report": {
+    "section_menu": {
+      "label": "Pillars"
+    },
+    "title": "{subject}",
+    "byline": "Boettiger Lab",
+    "citation": "Boettiger Lab. {app}: {title}. Report generated {date}. {url}"
+  },
+  "subject": {
+    "label": "Basin",
+    "plural": "Basins",
+    "pick": [
+      "map",
+      "search"
+    ],
+    "list": {
+      "file": "explorer/config/basins-list.sql"
+    },
+    "boundary": {
+      "url": "https://s3-west.nrp-nautilus.io/public-hydrobasins/level_04/hydrobasins_level_04.pmtiles",
+      "source_layer": "hydrobasins_level_04",
+      "id_prop": "HYBAS_ID",
+      "filter": [
+        "==",
+        [
+          "to-number",
+          "{{LEVEL}}"
+        ],
+        4
+      ],
+      "style": {
+        "selected_width": 2.2,
+        "selected": "#d1495b",
+        "line": "#1565C0",
+        "line_opacity": 0.45
+      }
+    },
+    "hint": "Click a basin on the map (level 4), or type a basin's name or Pfafstetter code."
+  },
+  "sections": [
+    {
+      "id": "about",
+      "queries": {
+        "level": "SELECT CASE WHEN {{BASIN_LEVEL}} = {{LEVEL}} THEN 'A level ' || {{BASIN_LEVEL}} || ' basin, ranked among every basin at level ' || {{LEVEL}} || '.' ELSE 'A level ' || {{BASIN_LEVEL}} || ' basin. The basin size is set to level ' || {{LEVEL}} || ', so its scores are not shown here: set the basin size to level ' || {{BASIN_LEVEL}} || ' to see them.' END AS note"
+      },
+      "cards": [
+        {
+          "type": "text",
+          "html": "<p>Click a basin on the map or find one by name, and use the <em>Basin size</em> slider to choose how large the basins are. Each pillar shows the basin's variables and where it ranks among all basins at that level. Ramsar sites are shown for comparison: every basin is ranked, whether or not it holds a Ramsar site.</p><p class=\"tile-note\"><strong>Provisional.</strong> Which variables belong to each pillar, and how they are scored, has not been decided. Scores are mid-rank percentiles (0–100, higher is better for the pillar); a pillar score is the mean of its variables' percentiles.</p><p class=\"tile-note\">The outlines a click chooses from are drawn at level 4, the default size. At levels 3, 5 and 6, find a basin by name: its Pfafstetter code has as many digits as its level.</p><p class=\"tile-note\">Units: HydroBASINS v1c (Lehner &amp; Grill 2013, WWF HydroSHEDS). Wetlands: GLWD v2 (Lehner et al. 2025).</p>"
+        },
+        {
+          "type": "text",
+          "query": "level",
+          "html": "<p>{note}</p>"
+        }
+      ]
+    },
+    {
+      "id": "ramsar",
+      "label": "Ramsar sites",
+      "color": "#d1495b",
+      "blurb": "The Ramsar Sites of International Importance in this basin, for comparison with its scores.",
+      "method": "Ramsar Sites of International Importance (Ramsar Sites Information Service) as H3 res-8 cells, joined to the basin's res-6 cells. A site's area in the basin is the area of its distinct res-8 cells there (points-only sites are a single small cell); a site that spans basins counts in each. The Ramsar share is the share of the basin's area in any site; the wetland share is the share of its GLWD wetland area (classes 8–32) in any site. The Montreux Record lists sites where a change in ecological character has occurred, is occurring or is likely. Ramsar sites are shown for comparison only: they do not enter any pillar score, and the leaderboard ranks every basin unless 'Basins with Ramsar sites' is chosen.",
+      "in_menu": false,
+      "queries": {
+        "ramsar": {
+          "file": "explorer/config/themes/ramsar/ramsar-all.sql",
+          "peers": true
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "ramsar",
+          "field": "ramsar_share",
+          "label": "Basin area in Ramsar sites",
+          "format": "pct",
+          "detail_field": "ramsar_list",
+          "detail_template": "{}",
+          "detail_format": "text",
+          "note": "Every basin is ranked, with or without a Ramsar site"
+        },
+        {
+          "type": "number",
+          "query": "ramsar",
+          "field": "ramsar_wetland_share",
+          "label": "Basin wetland in Ramsar sites",
+          "format": "pct",
+          "note": "Share of GLWD wetland area"
+        },
+        {
+          "type": "number",
+          "query": "ramsar",
+          "field": "ramsar_sites",
+          "label": "Ramsar sites",
+          "format": "int",
+          "note": "Sites with any part in this basin"
+        },
+        {
+          "type": "number",
+          "query": "ramsar",
+          "field": "montreux_sites",
+          "label": "Montreux Record sites",
+          "format": "int",
+          "note": "Sites where ecological change has occurred or is likely"
+        },
+        {
+          "type": "bar",
+          "query": "ramsar",
+          "title": "Ramsar sites in this basin",
+          "subtitle": "Bars show the area of each site inside this basin.",
+          "category": "site",
+          "format": "km2",
+          "series": [
+            {
+              "field": "area_km2",
+              "label": "Area in basin",
+              "color": "#d1495b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biodiversity",
+      "label": "Biodiversity",
+      "color": "#4caf6a",
+      "blurb": "How much wetland the basin holds, and how rich it is in threatened and freshwater-dependent species.",
+      "method": "Wetland area is the sum of GLWD v2 per-class area for classes 8–32 over the basin; wetland share divides it by the basin's area. Threatened species richness is the area-weighted mean of the IUCN Red List 2025 count of Vulnerable, Endangered and Critically Endangered species (amphibians, birds, mammals, reptiles, freshwater fish), on IUCN's ~10 km grid (H3 res 5). Amphibian species richness is the same for all amphibians: a freshwater-dependent group with complete global assessment, used in place of freshwater fish, whose IUCN coverage is still uneven between regions. A basin with no amphibian range scores 0. Wetland area is a total, so larger basins tend to rank higher on it; wetland share is the size-free counterpart. Basins are HydroBASINS v1c polygons as H3 res-6 cells (~36 km²): level-6 basins are filled by cell centre and coarser levels are unions of level-6 basins by Pfafstetter code. Wetland is GLWD v2 classes 8–32 (lacustrine, riverine, palustrine, ephemeral, peatland and coastal wetlands); open water and rice paddies are left out. Scores are mid-rank percentiles (0–100) among the basins at the chosen level, with direction applied so higher is better for the pillar; tied values share the midpoint of their rank range. The pillar score is the plain mean of the variable percentiles. All of this is provisional: which variables belong to which pillar, and how they are weighted, has not been decided.",
+      "queries": {
+        "biodiversity": {
+          "file": "explorer/config/themes/biodiversity/biodiversity-all.sql",
+          "peers": true
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "biodiversity",
+          "row": {
+            "variable": "wetland_km2"
+          },
+          "field": "pillar_score",
+          "label": "Provisional biodiversity score",
+          "format": "num1",
+          "note": "Mean of this pillar's variable percentiles among basins at this level, 0–100"
+        },
+        {
+          "type": "bar",
+          "query": "biodiversity",
+          "title": "Percentile by variable",
+          "subtitle": "Percentiles run from 0 to 100 among all basins at this level, and higher is better for the pillar.",
+          "category": "label",
+          "format": "num1",
+          "domain_max": 100,
+          "series": [
+            {
+              "field": "pct",
+              "label": "Percentile",
+              "color": "#4caf6a"
+            }
+          ]
+        },
+        {
+          "type": "strip",
+          "query": "biodiversity",
+          "title": "Distribution across basins",
+          "subtitle": "The dot marks this basin's value on the spread of all basins at this level.",
+          "key": "variable",
+          "label": "label",
+          "value": "value",
+          "format_field": "fmt",
+          "rank": "pct",
+          "scale_field": "scale"
+        }
+      ]
+    },
+    {
+      "id": "carbon",
+      "label": "Carbon",
+      "color": "#c08a4f",
+      "blurb": "Irrecoverable carbon held in the basin's wetlands, in total and per hectare; vulnerable and manageable carbon are shown for comparison.",
+      "method": "Carbon is Conservation International's v2 (2025) update of Noon et al. (2022), for 2024. Its three pools are nested: manageable carbon (stocks that human land use can affect) contains vulnerable carbon (what a typical conversion would release), which contains irrecoverable carbon (what, once released, could not be recovered by 2050). Each res-8 cell's carbon is weighted by the share of the cell that is wetland, so these are carbon in wetlands only. The score uses irrecoverable carbon in wetlands, as a total and per hectare of wetland (the wetland-weighted mean density, which favours peat-rich basins of any size). Vulnerable and manageable carbon in wetlands, and irrecoverable carbon over the whole basin and every land cover, are shown for comparison and left out of the score; each can be switched on in the leaderboard. The source rasters are ~300 m, so carbon within a cell is not separated between wetland and dry land: a cell that is 40% wetland contributes 40% of its carbon. Licence CC BY-NC 4.0. Basins are HydroBASINS v1c polygons as H3 res-6 cells (~36 km²): level-6 basins are filled by cell centre and coarser levels are unions of level-6 basins by Pfafstetter code. Wetland is GLWD v2 classes 8–32 (lacustrine, riverine, palustrine, ephemeral, peatland and coastal wetlands); open water and rice paddies are left out. Scores are mid-rank percentiles (0–100) among the basins at the chosen level, with direction applied so higher is better for the pillar; tied values share the midpoint of their rank range. The pillar score is the plain mean of the variable percentiles. All of this is provisional: which variables belong to which pillar, and how they are weighted, has not been decided.",
+      "queries": {
+        "carbon": {
+          "file": "explorer/config/themes/carbon/carbon-all.sql",
+          "peers": true
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "carbon",
+          "row": {
+            "variable": "irrecoverable_wetland_mt"
+          },
+          "field": "pillar_score",
+          "label": "Provisional carbon score",
+          "format": "num1",
+          "note": "Mean of the two irrecoverable-carbon variables' percentiles among basins at this level, 0–100"
+        },
+        {
+          "type": "bar",
+          "query": "carbon",
+          "title": "Percentile by variable",
+          "subtitle": "Percentiles run from 0 to 100 among all basins at this level, and higher is better for the pillar. The score uses the two irrecoverable-carbon variables; the others are shown for comparison.",
+          "category": "label",
+          "format": "num1",
+          "domain_max": 100,
+          "series": [
+            {
+              "field": "pct",
+              "label": "Percentile",
+              "color": "#c08a4f"
+            }
+          ]
+        },
+        {
+          "type": "strip",
+          "query": "carbon",
+          "title": "Distribution across basins",
+          "subtitle": "The dot marks this basin's value on the spread of all basins at this level.",
+          "key": "variable",
+          "label": "label",
+          "value": "value",
+          "format_field": "fmt",
+          "rank": "pct",
+          "scale_field": "scale"
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "label": "Resilience",
+      "color": "#5b8fd6",
+      "blurb": "Condition and exposure: how modified the basin's wetlands are, projected intactness in 2050, and projected warming and dry-season drying.",
+      "method": "Human modification is the mean of gHM (~2016, 0–1) over the basin's wetland, weighting each res-8 cell by its wetland area; more modification ranks lower, and a basin with no mapped wetland has no value. Projected intactness is GLOBIO 4 mean species abundance for 2050 under SSP5-RCP8.5, area-weighted over the basin; more intact ranks higher. Climate exposure compares CHELSA 2.1 for 2041–2070 under SSP3-7.0 (median of five models) with 1981–2010: warming is the change in annual mean temperature (more warming ranks lower), and dry-season rainfall is the relative change in precipitation of the driest quarter (drier ranks lower), both area-weighted over the basin. Basins with no dry-season rainfall in the baseline have no value for the second. Basins are HydroBASINS v1c polygons as H3 res-6 cells (~36 km²): level-6 basins are filled by cell centre and coarser levels are unions of level-6 basins by Pfafstetter code. Wetland is GLWD v2 classes 8–32 (lacustrine, riverine, palustrine, ephemeral, peatland and coastal wetlands); open water and rice paddies are left out. Scores are mid-rank percentiles (0–100) among the basins at the chosen level, with direction applied so higher is better for the pillar; tied values share the midpoint of their rank range. The pillar score is the plain mean of the variable percentiles. All of this is provisional: which variables belong to which pillar, and how they are weighted, has not been decided.",
+      "queries": {
+        "resilience": {
+          "file": "explorer/config/themes/resilience/resilience-all.sql",
+          "peers": true
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "resilience",
+          "row": {
+            "variable": "human_modification_wetlands"
+          },
+          "field": "pillar_score",
+          "label": "Provisional resilience score",
+          "format": "num1",
+          "note": "Mean of this pillar's variable percentiles among basins at this level, 0–100"
+        },
+        {
+          "type": "bar",
+          "query": "resilience",
+          "title": "Percentile by variable",
+          "subtitle": "Percentiles run from 0 to 100 among all basins at this level, and higher is better for the pillar.",
+          "category": "label",
+          "format": "num1",
+          "domain_max": 100,
+          "series": [
+            {
+              "field": "pct",
+              "label": "Percentile",
+              "color": "#5b8fd6"
+            }
+          ]
+        },
+        {
+          "type": "strip",
+          "query": "resilience",
+          "title": "Distribution across basins",
+          "subtitle": "The dot marks this basin's value on the spread of all basins at this level.",
+          "key": "variable",
+          "label": "label",
+          "value": "value",
+          "format_field": "fmt",
+          "rank": "pct",
+          "scale_field": "scale"
+        }
+      ]
+    },
+    {
+      "id": "coexistence",
+      "label": "Coexistence",
+      "color": "#e3893a",
+      "blurb": "People and nature together: how much of the basin's wetland is protected or conserved, the benefits nature provides to people, and population pressure.",
+      "method": "Protected or conserved share is the share of the basin's wetland area in res-8 cells inside any WDPA protected area (excluding 'Proposed') or WD-OECM other effective conservation measure (May 2026); distinct cells, since areas overlap. This is designated, not effective, protection, and it includes Ramsar Sites that are listed in the WDPA. Nature's contributions to people is the area-weighted mean count of contributions a location ranks highly for in Chaplin-Kramer et al. (2019), 0–19; it counts as a benefit, so higher ranks higher. Population density is GHS-POP 2020 over the basin area; more people per km² ranks lower. Whether population should count as pressure is a team decision. Basins are HydroBASINS v1c polygons as H3 res-6 cells (~36 km²): level-6 basins are filled by cell centre and coarser levels are unions of level-6 basins by Pfafstetter code. Wetland is GLWD v2 classes 8–32 (lacustrine, riverine, palustrine, ephemeral, peatland and coastal wetlands); open water and rice paddies are left out. Scores are mid-rank percentiles (0–100) among the basins at the chosen level, with direction applied so higher is better for the pillar; tied values share the midpoint of their rank range. The pillar score is the plain mean of the variable percentiles. All of this is provisional: which variables belong to which pillar, and how they are weighted, has not been decided.",
+      "queries": {
+        "coexistence": {
+          "file": "explorer/config/themes/coexistence/coexistence-all.sql",
+          "peers": true
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "coexistence",
+          "row": {
+            "variable": "protected_wetland_share"
+          },
+          "field": "pillar_score",
+          "label": "Provisional coexistence score",
+          "format": "num1",
+          "note": "Mean of this pillar's variable percentiles among basins at this level, 0–100"
+        },
+        {
+          "type": "bar",
+          "query": "coexistence",
+          "title": "Percentile by variable",
+          "subtitle": "Percentiles run from 0 to 100 among all basins at this level, and higher is better for the pillar.",
+          "category": "label",
+          "format": "num1",
+          "domain_max": 100,
+          "series": [
+            {
+              "field": "pct",
+              "label": "Percentile",
+              "color": "#e3893a"
+            }
+          ]
+        },
+        {
+          "type": "strip",
+          "query": "coexistence",
+          "title": "Distribution across basins",
+          "subtitle": "The dot marks this basin's value on the spread of all basins at this level.",
+          "key": "variable",
+          "label": "label",
+          "value": "value",
+          "format_field": "fmt",
+          "rank": "pct",
+          "scale_field": "scale"
+        }
+      ]
+    }
+  ],
+  "table": {
+    "title": "Ranks by basin",
+    "intro": "<p>Every basin at this level ranked by its overall score. Click a name to see it on the map, or a basin on the map to find its row. Switch to <em>Basins with Ramsar sites</em> to rank only those, or sort by <em>Ramsar share</em> to find high-scoring basins with no Ramsar site. Use the <em>Basin size</em> slider in Basin details to rank another level, and adjust the scoring below to see how the ranking changes.</p>",
+    "sections": [
+      "biodiversity",
+      "carbon",
+      "resilience",
+      "coexistence"
+    ],
+    "weights": {
+      "carbon.vulnerable_wetland_mt": {
+        "weight": 0
+      },
+      "carbon.manageable_wetland_mt": {
+        "weight": 0
+      },
+      "carbon.irrecoverable_basin_mt": {
+        "weight": 0
+      }
+    },
+    "overall": {
+      "label": "Overall",
+      "note": "Overall: weighted mean of the pillar scores. A pillar score is the weighted mean of its variables' percentiles (0–100, higher is better for the pillar), computed among the basins in view."
+    },
+    "scope": {
+      "section": "ramsar",
+      "field": "ramsar_share",
+      "min": 1e-06,
+      "label": "Basins with Ramsar sites",
+      "all_label": "All basins",
+      "note": "Basins with Ramsar sites: basins that hold any part of a Ramsar Site. Percentiles are recomputed among those basins only.",
+      "column": "Ramsar share"
+    },
+    "map": {
+      "label": "Overall score",
+      "ramp": [
+        "#440154",
+        "#482878",
+        "#3e4989",
+        "#31688e",
+        "#26828e",
+        "#1f9e89",
+        "#35b779",
+        "#6ece58",
+        "#b5de2b",
+        "#fde725"
+      ]
+    }
+  }
 }
